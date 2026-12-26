@@ -10,7 +10,7 @@
 
 [![Graphics](https://github.com/Xolmir/XCMPLib/actions/workflows/graphics.yml/badge.svg?branch=main)](https://github.com/Xolmir/XCMPLib/actions/workflows/graphics.yml)
 [![License MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![Experimental v0.1.0](https://img.shields.io/badge/v0.1.0-experimental-orange)](CHANGELOG.md)
+[![Experimental v0.2.0](https://img.shields.io/badge/v0.2.0-experimental-orange)](CHANGELOG.md)
 
 # XCMPLib
 
