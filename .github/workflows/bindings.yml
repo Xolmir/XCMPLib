@@ -64,6 +64,8 @@ jobs:
           source "$sdk/emsdk_env.sh"
           make -C bindings/wasm -j2 test
           make demo
+      - name: Test the browser demo in Chrome
+        run: CHROME_PATH="$(command -v google-chrome)" node demo/test.js
       - uses: actions/upload-artifact@v4
         with:
           name: xcmplib-demo

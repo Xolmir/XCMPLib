@@ -1,0 +1,52 @@
+:root{color-scheme:dark;--bg:#101216;--panel:#191c22;--edge:#32363e;--muted:#adb3bf;--accent:#ffa477;--green:#92deb9}
+*{box-sizing:border-box}
+body{margin:auto;padding:0 4vw;max-width:1220px;background:var(--bg);color:#fff7ed;font:15px/1.5 system-ui}
+header,footer,nav,.intro,.model{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer{padding:20px 0;border-bottom:1px solid var(--edge)}
+header b{font-size:21px;letter-spacing:-1px}i{font-style:normal;color:var(--accent);margin-right:6px}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+button,select{cursor:pointer;border:1px solid #414650;background:#252932;color:inherit;padding:8px 13px;font:inherit;font-size:14px;border-radius:8px}
+button:hover,select:hover,button.active{border-color:var(--accent);color:var(--accent)}
+button:disabled{opacity:.45;cursor:default}
+.primary{background:var(--accent);border:0;color:#21160f;font-weight:700;padding:11px 16px;font-size:16px}
+.primary:hover{background:#ffc09e;color:#21160f}
+.intro{margin:36px 0 24px}
+h1{font-size:clamp(32px,3.7vw,46px);line-height:1.08;letter-spacing:-.055em;margin:9px 0}
+h2{font-size:24px;letter-spacing:-.04em}p,dt,footer,#shape{color:var(--muted)}p{margin:6px 0;font-size:14px}
+small{font:600 12px monospace;letter-spacing:.11em;color:var(--accent)}
+.workspace{display:grid;grid-template-columns:1.8fr 1fr;gap:18px}
+section,aside,.table{background:var(--panel);border:1px solid var(--edge);border-radius:15px;min-width:0}
+section{padding:12px;display:flex;flex-direction:column}
+aside{padding:22px}
+#stage{position:relative;min-height:252px;flex:1;overflow:hidden;border-radius:8px;background:repeating-conic-gradient(#2a2e37 0 25%,#22252c 0 50%) 0 0/22px 22px}
+canvas,#slide{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#slide{margin:0;opacity:0;cursor:ew-resize}
+#stage:focus-within{outline:2px solid var(--accent)}
+#line{position:absolute;top:0;bottom:0;width:1px;background:#fff9;left:50%}
+#line:before{content:'↔';position:absolute;top:50%;transform:translate(-50%,-50%);background:#fff7ed;color:#111;border-radius:24px;padding:3px 8px}
+.tags{position:absolute;inset:12px 12px auto;display:flex;justify-content:space-between;pointer-events:none}
+.tags span{background:#111c;padding:3px 9px;border-radius:5px;font-size:12px}
+.caption{margin:12px 4px 0;font-size:13px}
+#filename,h3,#status{overflow-wrap:anywhere}
+dl{display:grid;grid-template-columns:1fr auto;border-block:1px solid var(--edge);padding:12px 0;gap:6px}
+dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+#samples{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 18px}
+#samples button{padding:6px 9px;font-size:13px}
+input{accent-color:var(--accent)}
+#queue{margin:14px 0 0;color:var(--green);font-size:14px}
+.table{overflow:auto;margin:0 0 14px}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right;font-size:14px}
+th,td{padding:11px;border-bottom:1px solid var(--edge)}
+th{color:var(--muted);font-size:12px;font-weight:500}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--panel)}
+tr:last-child td{border:0}td button{padding:0;color:inherit;background:none;border:0;font-weight:600}
+tbody tr{cursor:pointer}tr.selected td,tbody tr:hover td{background:#352a27}
+.bar{display:inline-block;background:var(--accent);height:5px;border-radius:4px;vertical-align:middle;margin-right:8px}
+.ok{color:var(--green)}.bad{color:#ffa590}
+h3{font-size:15px;margin:14px 0 8px}
+details{border-top:1px solid var(--edge);padding:16px 0}
+summary{cursor:pointer;font-weight:600}
+#method{margin:10px 0 28px}.model{margin:20px 0}output{font:16px monospace;color:var(--accent)}
+footer{margin-top:22px;border-top:1px solid var(--edge);font:13px monospace}
+body.over #drop{outline:2px dashed var(--accent)}
+@media(max-width:760px){.workspace{grid-template-columns:1fr}.intro{margin:20px 0}#stage{min-height:210px}aside{padding:16px}td,th{padding:10px 8px}header{padding:14px 0}.bar{display:none}}

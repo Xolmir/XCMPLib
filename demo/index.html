@@ -2,40 +2,50 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>XCMPLib • Pixel check</title>
-<style>
-*{box-sizing:border-box}body{margin:auto;padding:5vh 5vw;max-width:1100px;font:16px/1.5 system-ui;background:#111319;color:#fff7e6}
-header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
-header,footer{font:14px monospace;letter-spacing:.06em}header b,a{color:#ff996f}
-h1{font-size:clamp(36px,6vw,74px);letter-spacing:-.055em;line-height:1.05;margin:8vh 0 18px}
-p,footer{color:#c1c2c7}main{display:grid;grid-template-columns:3fr 2fr;gap:24px;margin:36px 0}
-section,aside{border:1px solid #49444a;padding:22px;border-radius:16px;background:#1b1e25;min-width:0}
-section.over{border-color:#ff996f}canvas{width:100%;object-fit:contain;height:300px;background:repeating-conic-gradient(#30323b 0 25%,#23262e 0 50%) 0 0/22px 22px}
-button,select{color:inherit;padding:11px 17px;background:#303440;border:1px solid #55535b;border-radius:9px;font:inherit;cursor:pointer}
-button:first-child{color:#111319;background:#ff996f;font-weight:bold}button:disabled{opacity:.55}
-dl{display:grid;grid-template-columns:auto auto;gap:14px;font-variant-numeric:tabular-nums}dd{text-align:right;margin:0}
-#status{color:#98e1be;min-height:48px}#save{display:block;margin-top:16px}#save[hidden]{display:none}
-@media(max-width:740px){main{grid-template-columns:1fr}canvas{height:220px}h1{margin-top:42px}}
-</style>
-<header><b>◆ XCMPLib</b><span>v0.1.0 / EXPERIMENTAL</span></header>
-<h1>Check every pixel.</h1>
-<p>Try lossless compression in your browser. Drop a trusted PNG, JPEG or WebP here. Your image stays on this device.</p>
+<title>XCMPLib • Image compression</title>
+<link rel="stylesheet" href="./style.css">
+<header><b><i>✣</i> XCMPLib</b><nav><a href="https://github.com/Xolmir/XCMPLib">GitHub ↗</a><button id="lang">TR</button></nav></header>
 <main>
+<div class="intro">
+<h1 data-tr="Görsel sıkıştırma">Image compression</h1>
+<nav><button id="decode" data-tr="XPXL aç">Open XPXL</button>
+<button class="primary" id="choose" data-tr="＋ Görsel seç">＋ Choose images</button></nav>
+<input id="packet" hidden type="file" accept=".xpxl">
+<input id="files" hidden type="file" multiple accept=".xpxl,image/png,image/jpeg,image/webp"></div>
+<div class="workspace">
 <section id="drop">
-<canvas aria-label="Input image"></canvas>
-<p id="label">Sample photo</p>
-<nav><button id="choose">Choose image</button><button id="sample">Use sample</button></nav>
-<input hidden type="file" id="file" accept="image/png,image/jpeg,image/webp">
+<div id="stage">
+<canvas id="original"></canvas><canvas id="restored"></canvas><canvas id="map" hidden></canvas>
+<div id="line"></div>
+<input id="slide" type="range" min="0" max="100" value="50" aria-label="Before / after">
+<div class="tags"><span data-tr="Girdi">Input</span><span id="output">R16</span></div>
+</div>
+<nav class="caption"><strong id="filename"></strong><span id="shape"></span></nav>
 </section>
 <aside>
-<nav><label for="engine">Encoder</label><select id="engine"><option value="r16">R16</option><option value="a16">A16</option></select></nav>
-<p id="status" role="status">Loading sample…</p>
-<dl><dt>Canvas RGBA</dt><dd id="raw">—</dd><dt>XPXL packet</dt><dd id="size">—</dd>
-<dt>Raw / packet</dt><dd id="ratio">—</dd><dt>Encode</dt><dd id="enc">—</dd><dt>Decode</dt><dd id="dec">—</dd></dl>
-<a hidden id="save" download="image.xpxl">Download XPXL</a>
-</aside>
+<nav><strong data-tr="Girdi">Input</strong><select id="mode" aria-label="Channels">
+<option value="4">RGBA</option><option value="3">RGB</option><option value="1" data-tr="Gri ton">Grayscale</option></select></nav>
+<p id="notice" hidden></p><p id="decoded" hidden></p>
+<dl><dt data-tr="Dosya boyutu">Source file</dt><dd id="source">—</dd><dt data-tr="Ham pikseller">Raw pixels</dt><dd id="raw">—</dd></dl>
+<small data-tr="ÖRNEKLER">SAMPLES</small>
+<div id="samples">
+<button data-sample="photo" data-tr="Fotoğraf">Photo</button><button data-sample="tiles" data-tr="Piksel sanatı">Pixel art</button><button data-sample="alpha" data-tr="Saydamlık">Alpha</button><button data-sample="gradient" data-tr="Geçiş">Gradient</button>
+</div>
+<nav><label><input type="checkbox" id="diff"> <span data-tr="Fark haritası">Difference map</span></label><a id="png" hidden download="pixels.png" data-tr="PNG indir ↓">Save PNG ↓</a></nav>
+</aside></div>
+<nav id="queue"><span role="status" id="status"></span><button hidden id="stop" data-tr="Durdur">Stop</button></nav>
+<nav><h2 data-tr="Karşılaştırma">Comparison</h2><div><button id="csv">CSV ↓</button> <button id="json">JSON ↓</button></div></nav>
+<div id="results"></div>
+<p id="method" data-tr="Satırı seçerek sonucu önizle. Kaynak yüzdesi yüklenen dosyaya göredir. Eksi değer büyümeyi gösterir. Hızlar seçilen ham veri boyutuna göre hesaplanır.">Select a row to preview. File savings compare against the uploaded file. Negative values mean expansion. Speeds use the selected raw byte count.</p>
+<details><summary data-tr="R16 nasıl çalışıyor?">How does R16 work?</summary>
+<p data-tr="İki tahmin hatası baytını değiştir. R16 bunları tek sayıda birleştirir ve 16’ya böler. Bölüm ve kalan tüm bitleri korur. Sıkıştırmayı olası değerlerin daha kısa kodlanması sağlar.">Adjust two prediction error bytes. R16 joins them and divides by 16. Quotient and remainder preserve every bit. Shorter codes for likely symbols provide compression.</p>
+<div class="model"><label>A <input id="a" type="range" max="255" value="31"></label>
+<label>B <input id="b" type="range" max="255" value="167"></label><output id="math"></output></div></details>
+<details><summary data-tr="Ölçüm ve sınırlar">Method and limits</summary>
+<p data-tr="En fazla 12 dosya ve toplam 12 MP. Güvendiğin PNG, JPEG, WebP veya XPXL dosyalarını sürükle. En fazla 8 MP, kenar başına 16.384 piksel ve dosya başına 64 MiB. 8 bit örnekler, tek kare, meta verisiz. JPEG ve WebP tarayıcı tuvalinden okunur. Saydam piksellerin rengi değişebilir.">Up to 12 files and 12 MP in total. Drop trusted PNG, JPEG, WebP or XPXL files. Up to 8 MP, 16,384 pixels per side and 64 MiB per file. 8-bit samples, one frame, no metadata. JPEG and WebP use browser Canvas, which can alter colors under transparency.</p>
+<p data-tr="Bir ısınma ve bir ölçüm. Süreler JavaScript kopyalarını içerir. R16 ve A16 seçilen kanalları kullanır. Diğerleri aynı piksellerin RGBA gösterimini alır. WebP kayıpsız, exact, yöntem 4. JPEG XL kayıpsız, çaba 5. Bu cihazdaki tek denemeyi başka sistemlere genelleme.">One warm-up and one timed run including JavaScript copies. R16 and A16 receive the selected channels. Other codecs receive equivalent RGBA pixels. WebP lossless, exact, method 4. JPEG XL lossless, effort 5. This single run depends on your browser and hardware.</p>
+</details>
 </main>
-<p>Up to 8 megapixels. Checks browser-decoded 8-bit RGBA. Canvas may change colors under transparency. Metadata and animation are omitted. Times include JavaScript copies.</p>
-<footer><span>WebAssembly / One worker</span><a href="https://github.com/Xolmir/XCMPLib">Source &amp; benchmarks ↗</a></footer>
+<footer><span>XCMPLib / WebAssembly</span><a href="https://github.com/Xolmir/XCMPLib/tree/main/demo"><span data-tr="Kaynak kodu ve lisanslar ↗">Source &amp; credits ↗</span></a></footer>
 <script type="module" src="./demo.mjs"></script>
 </html>

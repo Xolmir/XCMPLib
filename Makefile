@@ -123,7 +123,8 @@ benchmark-graphics: libxcmplib.so
 
 .PHONY: demo
 demo:
+	cd demo && npm ci --no-audit --no-fund --ignore-scripts && node build.js
 	$(MAKE) -C bindings/wasm all
 	mkdir -p build/site/dist
-	cp demo/index.html demo/*.mjs bindings/wasm/index.mjs benchmarks/corpus/coffee.png build/site/
+	cp demo/index.html demo/style.css demo/demo.mjs demo/worker.mjs bindings/wasm/index.mjs benchmarks/corpus/coffee.png build/site/
 	cp bindings/wasm/dist/codec.mjs bindings/wasm/dist/codec.wasm build/site/dist/

@@ -122,10 +122,11 @@ chunks may differ. Keep your originals while the formats are experimental.
 
 [Demo source](demo/) · [WebAssembly build](bindings/wasm/README.md)
 
-With Emscripten activated, run `make demo` and serve `build/site/` over HTTP.
-Choose or drop an image, select R16 or A16 and download the verified XPXL
-packet. Processing stays in the browser. The check starts from Canvas RGBA,
-which may change hidden colors. Use the native API for exact source bytes.
+Compare R16, A16, PNG, WebP, QOI and JPEG XL in the [live demo](https://xolmir.github.io/XCMPLib/).
+Open an XPXL file to save a PNG, or drop a batch and export CSV or JSON.
+The browser checks decoded pixels and shows a difference map. Canvas may
+change hidden RGB when reading JPEG or WebP. For build instructions and
+measurement details see the [demo guide](demo/README.md).
 
 ## Languages
 
