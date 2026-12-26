@@ -1,0 +1,88 @@
+name: Bindings
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      publish_demo:
+        description: Publish the verified demo to GitHub Pages from main
+        type: boolean
+        default: false
+permissions:
+  contents: read
+
+jobs:
+  bindings:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - run: sudo apt-get update && sudo apt-get install -y libpng-dev zlib1g-dev libnode-dev pkg-config python3-venv
+      - name: Go, Node.js, .NET and Python integration tests
+        run: bindings/check.sh
+      - name: Type-check Node.js declarations and example
+        run: |
+          npm install --prefix "$RUNNER_TEMP/ts" --ignore-scripts --no-audit --no-fund typescript@5.9.3 @types/node@22.20.8
+          "$RUNNER_TEMP/ts/node_modules/.bin/tsc" --strict --noEmit --module node16 --target es2022 --typeRoots "$RUNNER_TEMP/ts/node_modules/@types" bindings/node/example.ts
+      - run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install ./bindings/python
+          XCMPLIB_LIBRARY="$PWD/libxcmplib.so" "$RUNNER_TEMP/venv/bin/python" -I bindings/python/test_codec.py
+
+  rust-zig-java:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: |
+          sudo apt-get update && sudo apt-get install -y zlib1g-dev
+          python3 -m pip install --target "$RUNNER_TEMP/tools" ziglang==0.13.0
+          echo "$RUNNER_TEMP/tools/ziglang" >> "$GITHUB_PATH"
+      - run: bindings/check-extra.sh
+
+  wasm:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build with Emscripten and test in Node.js
+        run: |
+          git clone --depth 1 --branch 7.0.5 https://github.com/emscripten-core/emsdk.git "$RUNNER_TEMP/emsdk"
+          sdk="$RUNNER_TEMP/emsdk"
+          "$sdk/emsdk" install 7.0.5
+          "$sdk/emsdk" activate 7.0.5
+          source "$sdk/emsdk_env.sh"
+          make -C bindings/wasm -j2 test
+          make demo
+      - uses: actions/upload-artifact@v4
+        with:
+          name: xcmplib-demo
+          path: build/site/
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish_demo
+        with:
+          path: build/site/
+
+  pages:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish_demo
+    needs: [bindings, rust-zig-java, wasm]
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

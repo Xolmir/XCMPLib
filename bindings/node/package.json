@@ -1,0 +1,9 @@
+{
+  "name": "xcmplib",
+  "version": "0.1.0-dev",
+  "license": "MIT",
+  "private": true,
+  "main": "index.js",
+  "types": "index.d.ts",
+  "scripts": {"build": "make", "test": "make && node test.js"}
+}

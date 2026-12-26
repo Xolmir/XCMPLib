@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "xcmplib"
+version = "0.1.0.dev0"
+description = "Python bindings for the native XCMPLib lossless image codec"
+requires-python = ">=3.10"
+license = "MIT"
+readme = "README.md"
+
+[tool.setuptools]
+py-modules = ["xcmplib", "xcmp_animation"]
+
+[project.optional-dependencies]
+animation = ["Pillow>=10"]
+
+[project.scripts]
+xcmp-animation = "xcmp_animation:main"

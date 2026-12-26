@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 394">
+<rect width="100%" height="100%" fill="#101c2c"/>
+<g fill="white" font-family="sans-serif" font-size="15">
+<text x="16" y="28">AMD Ryzen 5 5500 · R16 · median time (ms)</text>
+<text x="16" y="74">Cap 1</text>
+<text x="82" y="64">encode</text><rect x="155" y="52" width="229.05" height="13" fill="#66d9ce"/><text x="393.05" y="64">11.62</text>
+<text x="82" y="86">decode</text><rect x="155" y="74" width="380.0" height="13" fill="#e9ad66"/><text x="544.0" y="86">19.28</text>
+<text x="16" y="138">Cap 2</text>
+<text x="82" y="128">encode</text><rect x="155" y="116" width="214.89" height="13" fill="#66d9ce"/><text x="378.89" y="128">10.90</text>
+<text x="82" y="150">decode</text><rect x="155" y="138" width="278.36" height="13" fill="#e9ad66"/><text x="442.36" y="150">14.12</text>
+<text x="16" y="202">Cap 4</text>
+<text x="82" y="192">encode</text><rect x="155" y="180" width="186.18" height="13" fill="#66d9ce"/><text x="350.18" y="192">9.44</text>
+<text x="82" y="214">decode</text><rect x="155" y="202" width="185.29" height="13" fill="#e9ad66"/><text x="349.28999999999996" y="214">9.40</text>
+<text x="16" y="266">Cap 6</text>
+<text x="82" y="256">encode</text><rect x="155" y="244" width="171.24" height="13" fill="#66d9ce"/><text x="335.24" y="256">8.69</text>
+<text x="82" y="278">decode</text><rect x="155" y="266" width="182.68" height="13" fill="#e9ad66"/><text x="346.68" y="278">9.27</text>
+<text x="16" y="330">Cap 12</text>
+<text x="82" y="320">encode</text><rect x="155" y="308" width="173.82" height="13" fill="#66d9ce"/><text x="337.82" y="320">8.82</text>
+<text x="82" y="342">decode</text><rect x="155" y="330" width="177.63" height="13" fill="#e9ad66"/><text x="341.63" y="342">9.01</text>
+</g></svg>

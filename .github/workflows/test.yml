@@ -1,0 +1,71 @@
+name: Linux
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    name: Linux x64 (portable=${{ matrix.portable }})
+    strategy:
+      fail-fast: false
+      matrix:
+        portable: [0, 1]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y libpng-dev zlib1g-dev python3-pil
+      - id: suite
+        run: make -j2 PORTABLE=${{ matrix.portable }} check
+      - id: corpus
+        name: Check corpus hashes and report
+        if: matrix.portable == 0
+        run: |
+          python3 benchmarks/verify_collection.py
+          for report in collection originals; do
+            python3 benchmarks/summary.py "benchmarks/reports/$report.json" | diff -u "benchmarks/reports/$report.md" -
+          done
+      - id: smoke
+        run: make benchmark
+      - id: stage
+        run: make install DESTDIR="$RUNNER_TEMP/stage"
+      - id: cmake
+        if: matrix.portable == 0
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build -j2
+          ctest --test-dir build --output-on-failure
+
+      - name: Summarize Linux checks
+        if: always()
+        run: |
+          cat >> "$GITHUB_STEP_SUMMARY" <<'TABLE'
+          ### Linux x64 (portable=${{ matrix.portable }})
+          | Check | Result |
+          |---|---|
+          | Native and Python test suite | ${{ steps.suite.outcome }} |
+          | 100 thumbnail hashes and both reports | ${{ steps.corpus.outcome }} |
+          | Quick benchmark | ${{ steps.smoke.outcome }} |
+          | Staged install | ${{ steps.stage.outcome }} |
+          | CMake and CTest | ${{ steps.cmake.outcome }} |
+          TABLE
+
+  arm64:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y libpng-dev zlib1g-dev
+      - run: make -j2 check-native
+      - run: PYTHONPATH=bindings/python XCMPLIB_LIBRARY="$PWD/libxcmplib.so" python3 tests/neon.py
+
+  sanitizers:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y clang libclang-rt-dev libpng-dev zlib1g-dev python3-pil
+      - run: make -j2 check-sanitize

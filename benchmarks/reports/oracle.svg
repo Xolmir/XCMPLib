@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 202">
+<rect width="100%" height="100%" fill="#101c2c"/>
+<g fill="white" font-family="sans-serif" font-size="15">
+<text x="16" y="28">Neoverse-N1 · R16 · median time (ms)</text>
+<text x="16" y="74">Cap 1</text>
+<text x="82" y="64">encode</text><rect x="155" y="52" width="380.0" height="13" fill="#66d9ce"/><text x="544.0" y="64">34.16</text>
+<text x="82" y="86">decode</text><rect x="155" y="74" width="316.48" height="13" fill="#e9ad66"/><text x="480.48" y="86">28.45</text>
+<text x="16" y="138">Cap 2</text>
+<text x="82" y="128">encode</text><rect x="155" y="116" width="356.43" height="13" fill="#66d9ce"/><text x="520.4300000000001" y="128">32.04</text>
+<text x="82" y="150">decode</text><rect x="155" y="138" width="247.51" height="13" fill="#e9ad66"/><text x="411.51" y="150">22.25</text>
+</g></svg>

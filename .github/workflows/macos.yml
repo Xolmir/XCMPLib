@@ -1,0 +1,19 @@
+name: macOS
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: brew list libpng >/dev/null || brew install libpng
+      - run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$(brew --prefix libpng)"
+          cmake --build build -j3
+          ctest --test-dir build --output-on-failure
+          build/xcmp -e benchmarks/corpus/coffee.png - | build/xcmp -d - restored.png
+          XCMPLIB_LIBRARY="$PWD/build/libxcmplib.dylib" python3 bindings/python/test_codec.py

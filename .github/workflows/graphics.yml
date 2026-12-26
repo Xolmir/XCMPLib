@@ -1,0 +1,27 @@
+name: Graphics
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  graphics:
+    name: Pixel art, transparency, UI and Google WebP
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: |
+          sudo apt-get update && sudo apt-get install -y zlib1g-dev curl
+          python -m pip install Pillow==13.0.0
+          make -j2 libxcmplib.so
+      - name: Verify 24 images across four codecs
+        run: |
+          make -s benchmark-graphics > graphics.md
+          cat graphics.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: graphics-report
+          path: graphics.md

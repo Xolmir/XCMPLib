@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>XCMPLib • Pixel check</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:5vh 5vw;max-width:1100px;font:16px/1.5 system-ui;background:#111319;color:#fff7e6}
+header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header,footer{font:14px monospace;letter-spacing:.06em}header b,a{color:#ff996f}
+h1{font-size:clamp(36px,6vw,74px);letter-spacing:-.055em;line-height:1.05;margin:8vh 0 18px}
+p,footer{color:#c1c2c7}main{display:grid;grid-template-columns:3fr 2fr;gap:24px;margin:36px 0}
+section,aside{border:1px solid #49444a;padding:22px;border-radius:16px;background:#1b1e25;min-width:0}
+section.over{border-color:#ff996f}canvas{width:100%;object-fit:contain;height:300px;background:repeating-conic-gradient(#30323b 0 25%,#23262e 0 50%) 0 0/22px 22px}
+button,select{color:inherit;padding:11px 17px;background:#303440;border:1px solid #55535b;border-radius:9px;font:inherit;cursor:pointer}
+button:first-child{color:#111319;background:#ff996f;font-weight:bold}button:disabled{opacity:.55}
+dl{display:grid;grid-template-columns:auto auto;gap:14px;font-variant-numeric:tabular-nums}dd{text-align:right;margin:0}
+#status{color:#98e1be;min-height:48px}#save{display:block;margin-top:16px}#save[hidden]{display:none}
+@media(max-width:740px){main{grid-template-columns:1fr}canvas{height:220px}h1{margin-top:42px}}
+</style>
+<header><b>◆ XCMPLib</b><span>v0.1.0 / EXPERIMENTAL</span></header>
+<h1>Check every pixel.</h1>
+<p>Try lossless compression in your browser. Drop a trusted PNG, JPEG or WebP here. Your image stays on this device.</p>
+<main>
+<section id="drop">
+<canvas aria-label="Input image"></canvas>
+<p id="label">Sample photo</p>
+<nav><button id="choose">Choose image</button><button id="sample">Use sample</button></nav>
+<input hidden type="file" id="file" accept="image/png,image/jpeg,image/webp">
+</section>
+<aside>
+<nav><label for="engine">Encoder</label><select id="engine"><option value="r16">R16</option><option value="a16">A16</option></select></nav>
+<p id="status" role="status">Loading sample…</p>
+<dl><dt>Canvas RGBA</dt><dd id="raw">—</dd><dt>XPXL packet</dt><dd id="size">—</dd>
+<dt>Raw / packet</dt><dd id="ratio">—</dd><dt>Encode</dt><dd id="enc">—</dd><dt>Decode</dt><dd id="dec">—</dd></dl>
+<a hidden id="save" download="image.xpxl">Download XPXL</a>
+</aside>
+</main>
+<p>Up to 8 megapixels. Checks browser-decoded 8-bit RGBA. Canvas may change colors under transparency. Metadata and animation are omitted. Times include JavaScript copies.</p>
+<footer><span>WebAssembly / One worker</span><a href="https://github.com/Xolmir/XCMPLib">Source &amp; benchmarks ↗</a></footer>
+<script type="module" src="./demo.mjs"></script>
+</html>

@@ -1,0 +1,62 @@
+{
+  "1.webp": {
+    "url": "https://www.gstatic.com/webp/gallery3/1_webp_ll.webp",
+    "sha256": "49a902b9c35bd2031bf26234c59ff369dd3ae18a3b58247285104a23346ba2d4"
+  },
+  "2.webp": {
+    "url": "https://www.gstatic.com/webp/gallery3/2_webp_ll.webp",
+    "sha256": "67d332b637d19997ca95359099067205ce28226d15320ae8f17da51e4f814c95"
+  },
+  "3.webp": {
+    "url": "https://www.gstatic.com/webp/gallery3/3_webp_ll.webp",
+    "sha256": "764f01c6f3e50ce4002004073cc01dc9960882925cdf775a4ddb000c8ec74bf2"
+  },
+  "4.webp": {
+    "url": "https://www.gstatic.com/webp/gallery3/4_webp_ll.webp",
+    "sha256": "b3ad6ddb0c1e64557dfdd31721fcbfb5bdaac5eff5a77f15c105881e0b7f2579"
+  },
+  "5.webp": {
+    "url": "https://www.gstatic.com/webp/gallery3/5_webp_ll.webp",
+    "sha256": "6853c4f14122fe2ad8bf6926f5e294a0528c60f20f3dcbd9e9b781d6260a8850"
+  },
+  "photo1.webp": {
+    "url": "https://www.gstatic.com/webp/gallery/1.webp",
+    "sha256": "4a5afeaff8483923da964bc7896f02d0283e8bff99b5b8f82a31ae3214dab1d0"
+  },
+  "photo2.webp": {
+    "url": "https://www.gstatic.com/webp/gallery/2.webp",
+    "sha256": "1ac427ad555ba5898015e8b60396e1852bfc1e9cd7ae5da6dd42c85ea3e169f7"
+  },
+  "photo3.webp": {
+    "url": "https://www.gstatic.com/webp/gallery/3.webp",
+    "sha256": "82747f0d9a39830fb3b6a21b0b08a04a80e7c539446ee5ccfc4b50b304a8b7ee"
+  },
+  "photo4.webp": {
+    "url": "https://www.gstatic.com/webp/gallery/4.webp",
+    "sha256": "0858d0afcb2921ded36b05586204f2459d965feb7db54cb083e3cfa059589dd9"
+  },
+  "photo5.webp": {
+    "url": "https://www.gstatic.com/webp/gallery/5.webp",
+    "sha256": "eb4f6043f17a868cb6618a97fb5ba9a130c7f10b13b1db83fcf2df10ecbe1f23"
+  },
+  "alpha1.webp": {
+    "url": "https://www.gstatic.com/webp/gallery3/1_webp_a.webp",
+    "sha256": "31090d2cdaa455d4153829074f2c91228964a83f86503600360b86d5d57160c3"
+  },
+  "alpha2.webp": {
+    "url": "https://www.gstatic.com/webp/gallery3/2_webp_a.webp",
+    "sha256": "6dcb51b9ef8f4932d21584674af09336401e386782ca2dd2b0a7e2cb8bfdb49c"
+  },
+  "alpha3.webp": {
+    "url": "https://www.gstatic.com/webp/gallery3/3_webp_a.webp",
+    "sha256": "3007986171ba049ea85169be273750e85c4b55893d8cdc481ce11aa58dbbc734"
+  },
+  "alpha4.webp": {
+    "url": "https://www.gstatic.com/webp/gallery3/4_webp_a.webp",
+    "sha256": "fa31545986fdb8fd3ad7f0393f1edfd78dffbe65f665a226930119afcc85b6a5"
+  },
+  "alpha5.webp": {
+    "url": "https://www.gstatic.com/webp/gallery3/5_webp_a.webp",
+    "sha256": "c0e56c65ecde7236f0e4ff1bc553b7cd033aa3b880d5a8bf60191714d1150f7b"
+  }
+}

@@ -1,0 +1,24 @@
+# SPDX-FileCopyrightText: 2026 Xolmir
+# SPDX-License-Identifier: MIT
+
+/compact
+/libfilters.so
+/src/*.o
+__pycache__/
+*.pyc
+/.kiyas-v1/
+/results/
+*.csv
+*.zip
+*.cmpi
+*.cpi
+
+/xcmp
+/libxcmplib.so
+/tests/api
+*.xpxl
+
+/libxcmplib.a
+/build/
+/tests/cpp_api
+/tests/stream

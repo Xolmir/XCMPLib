@@ -1,0 +1,10 @@
+prefix=@PREFIX@
+libdir=@LIBDIR@
+includedir=${prefix}/include
+
+Name: xcmplib
+Description: Experimental XPXL lossless image codec
+Version: 0.1.0-dev
+Libs: -L${libdir} -lxcmplib
+Libs.private: -l@CXX_RUNTIME@ -lm -pthread -lz
+Cflags: -I${includedir}
