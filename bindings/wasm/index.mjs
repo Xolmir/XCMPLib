@@ -70,5 +70,17 @@ export async function createCodec(options = {}) {
               exif: m.HEAPU8.slice(ex, ex + ne), icc: m.HEAPU8.slice(ic, ic + ni)}
     })
   }
-  return {encode, decode}
+  function file(bytes, decompress = false) {
+    const limit = 16 << 20
+    check(bytes instanceof Uint8Array && bytes.length <= limit + Number(decompress), 'File exceeds 16 MiB')
+    return scoped((alloc, copy) => {
+      const src = bytes.length ? copy(bytes) : alloc(1)
+      const capacity = decompress ? limit : bytes.length + 1
+      const dst = alloc(capacity)
+      const n = m._xcmp_file(src, bytes.length, dst, capacity, Number(decompress))
+      check(n, 'Invalid or oversized CMT2 data')
+      return m.HEAPU8.slice(dst, dst+n-1)
+    })
+  }
+  return {encode, decode, file}
 }

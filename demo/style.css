@@ -50,3 +50,14 @@ summary{cursor:pointer;font-weight:600}
 footer{margin-top:22px;border-top:1px solid var(--edge);font:13px monospace}
 body.over #drop{outline:2px dashed var(--accent)}
 @media(max-width:760px){.workspace{grid-template-columns:1fr}.intro{margin:20px 0}#stage{min-height:210px}aside{padding:16px}td,th{padding:10px 8px}header{padding:14px 0}.bar{display:none}}
+.tabs{justify-content:flex-start;margin:18px 0 0;gap:6px}
+.tabs button{border:none;background:transparent;padding:7px 14px}
+.tabs .active{background:#362920}
+.intro{margin:18px 0}
+.export{border-top:1px solid var(--edge);margin-top:14px;padding-top:12px;justify-content:flex-start}
+.export button{margin-left:auto;color:var(--accent)}
+#filetool{padding:24px;margin:22px 0}
+#filetool nav{margin:22px 0;justify-content:flex-start}
+#progress{overflow-wrap:anywhere;color:var(--green)}
+.over #filetool{outline:2px dashed var(--accent)}
+[hidden]{display:none!important}

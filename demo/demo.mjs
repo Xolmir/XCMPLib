@@ -47,8 +47,7 @@ function preview(job,result) {
   $('output').textContent = result ? names[keys.indexOf(result.key)] : '—'
   $('decoded').hidden=job?.decodeMs==null
   if (!$('decoded').hidden) $('decoded').textContent=text('XPXL decode','XPXL çözme')+' · '+job.decodeMs.toFixed(2)+' ms'
-  $('png').hidden = !job?.results.png?.blob
-  if (!$('png').hidden) $('png').href=link(job.results.png.blob)
+  exportState()
   const frame=job?.frame
   const after=result?.after || frame
   const diff=$('diff').checked
@@ -99,7 +98,7 @@ function render() {
     if (inputs.length>1 || job.error) root.append(node('h3',label(job)))
     if (job.error) {
       const msg=job.error==='limit' ? text('Image or batch limit exceeded','Görsel veya grup sınırı aşıldı') :
-        text('Could not read this file','Dosya okunamadı')
+        text('Cannot open as an image. Use Files for raw bytes','Görsel açılamadı. Ham baytlar için Dosya sekmesini kullan')
       root.append(node('p',msg+' · '+job.error))
       continue
     }
@@ -201,7 +200,8 @@ async function start(files, name) {
           if(data.result) {
             const r=data.result
             job.results[r.key]=r
-            if(active===job && ((!selected && r.size) || r.key==='png')) preview(job,selected || (r.size ? r : null))
+            if(active===job && !selected && r.size) preview(job,r)
+            else if(active===job) exportState()
           }
           if(data.done) resolve()
           render()
@@ -245,7 +245,7 @@ $('choose').onclick=()=>$('files').click()
 $('files').onchange=e=>{start([...e.target.files]);e.target.value=''}
 document.ondragover=e=>{e.preventDefault();document.body.classList.add('over')}
 document.ondragleave=()=>document.body.classList.remove('over')
-document.ondrop=e=>{e.preventDefault();document.body.classList.remove('over');start([...e.dataTransfer.files])}
+document.ondrop=e=>{e.preventDefault();document.body.classList.remove('over');dropFiles([...e.dataTransfer.files])}
 document.querySelectorAll('[data-sample]').forEach(b=>b.onclick=()=>start([],b.dataset.sample))
 for(const format of ['csv','json']) $(format).onclick=()=>{
   const rows=jobs.flatMap(j=>Object.values(j.results).map(r=>stats(j,r)))
@@ -266,5 +266,114 @@ $('a').oninput=$('b').oninput=()=>{
   $('math').textContent='('+a+' × 256 + '+b+') = '+n+' = '+(n>>4)+' × 16 + '+(n&15)
 }
 $('a').oninput()
+
+// Windows BITMAPV4HEADER with explicit RGBA masks and top-down rows.
+function bmp({width,height,data}) {
+  const bytes=new Uint8Array(122+data.length)
+  const h=new DataView(bytes.buffer)
+  bytes.set([66,77])
+  for(const [offset,value] of [[2,bytes.length],[10,122],[14,108],[18,width],[22,-height],
+      [26,0x200001],[30,3],[34,data.length],[54,0xff0000],[58,0xff00],[62,255],
+      [66,0xff000000],[70,0x73524742]]) h.setUint32(offset,value,true)
+  for(let i=0;i<data.length;i+=4) {
+    bytes[i+122]=data[i+2]
+    bytes[i+123]=data[i+1]
+    bytes[i+124]=data[i]
+    bytes[i+125]=data[i+3]
+  }
+  return new Blob([bytes],{type:'image/bmp'})
+}
+function exportState() {
+  const key=$('format').value
+  const error=active?.results[key]?.error || active?.results[key]?.changed
+  $('png').hidden=!active?.frame
+  $('png').disabled=!['bmp','jpg'].includes(key) && !active?.results[key]?.blob
+  $('saveNote').hidden=!error && key!=='jpg'
+  $('saveNote').textContent=error ? text('No verified output','Doğrulanmış çıktı yok') :
+    text('JPEG uses a white background.','JPEG için beyaz arka plan kullanılır.')
+}
+$('format').onchange=exportState
+$('png').onclick=async()=>{
+  const key=$('format').value
+  const job=active
+  let blob=job.results[key]?.blob
+  if(key==='bmp') blob=bmp(job.frame)
+  if(key==='jpg') {
+    const canvas=document.createElement('canvas')
+    canvas.width=job.frame.width
+    canvas.height=job.frame.height
+    const ctx=canvas.getContext('2d')
+    ctx.putImageData(job.frame,0,0)
+    ctx.globalCompositeOperation='destination-over'
+    ctx.fillStyle='#fff'
+    ctx.fillRect(0,0,canvas.width,canvas.height)
+    blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.95))
+  }
+  if(!blob || active!==job) return
+  const a=node('a','')
+  a.download=(job.file.name?.replace(/\.[^.]+$/,'') || job.sample || 'pixels')+'.'+key
+  a.href=URL.createObjectURL(blob)
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+
+let fileWorker,decodeFile=false,fileUrl
+function fileMode(enabled) {
+  $('filetool').hidden=!enabled
+  $('imagetool').hidden=enabled
+  $('binary').classList.toggle('active',enabled)
+  $('images').classList.toggle('active',!enabled)
+}
+$('images').onclick=()=>fileMode(false)
+$('binary').onclick=()=>fileMode(true)
+function dropFiles(files) {
+  if (!files.length) return
+  if (!$('filetool').hidden) return processFile(files[0],false)
+  if (files.length===1 && !files[0].type.startsWith('image/') && !/\.(png|gif|jpe?g|webp|bmp|avif|xpxl|jxl|qoi)$/i.test(files[0].name)) {
+    fileMode(true)
+    processFile(files[0],/\.cmt$/i.test(files[0].name))
+  } else start(files)
+}
+for(const name of ['pack','unpack']) $(name).onclick=()=>{
+  decodeFile=name==='unpack'
+  $('anyfile').click()
+}
+$('anyfile').onchange=e=>{
+  if(e.target.files.length) processFile(e.target.files[0],decodeFile)
+  e.target.value=''
+}
+function cancelFile() {
+  fileWorker?.terminate()
+  fileWorker=null
+  if(fileUrl) URL.revokeObjectURL(fileUrl)
+  $('cancel').hidden=$('download').hidden=true
+  $('progress').textContent=''
+}
+$('cancel').onclick=cancelFile
+function processFile(file,decode) {
+  cancelFile()
+  $('cancel').hidden=false
+  $('progress').textContent=file.name+' · '+text('Processing…','İşleniyor…')
+  const task=new Worker('./worker.mjs',{type:'module'})
+  fileWorker=task
+  task.onerror=()=>finish({error:'worker'})
+  task.onmessage=({data})=>finish(data)
+  task.postMessage({binary:true,file,decode})
+  function finish({error,blob,ms}) {
+    if(task!==fileWorker) return
+    task.terminate()
+    $('cancel').hidden=true
+    if(error) {
+      $('progress').textContent=error==='limit' ? text('16 MiB limit exceeded','16 MiB sınırı aşıldı') :
+        text('File could not be processed','Dosya işlenemedi')
+      return
+    }
+    fileUrl=URL.createObjectURL(blob)
+    $('download').href=fileUrl
+    $('download').download=decode ? (file.name.replace(/\.cmt$/i,'') || 'output.bin') : file.name+'.cmt'
+    $('download').hidden=false
+    $('progress').textContent=file.name+' · '+file.size+' B → '+blob.size+' B · '+ms.toFixed(1)+' ms'
+  }
+}
 language()
 start([],'photo')

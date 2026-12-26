@@ -47,7 +47,13 @@ async function read(file) {
     check(image.width,image.height)
     return expand(image)
   }
-  if (!['image/png','image/jpeg','image/webp'].includes(file.type)) throw Error('format')
+  if (/\.(jxl|qoi)$/i.test(file.name)) {
+    const codec = /\.jxl$/i.test(file.name) ? await import('./vendor/jxl/dist/index.js') :
+      await import('./vendor/qoi/index.js')
+    const image=await codec.decode(await file.arrayBuffer())
+    check(image.width,image.height)
+    return image
+  }
   const bitmap = await createImageBitmap(file)
   try {
     const {width,height} = bitmap
@@ -92,8 +98,17 @@ async function run(key, source, frame) {
   postMessage({result})
 }
 
-self.onmessage = async ({data:{file,channels}}) => {
+self.onmessage = async ({data:{file,channels,binary,decode}}) => {
   try {
+    if (binary) {
+      if (file.size > (16 << 20) + Number(decode)) throw Error('limit')
+      const codec = await native
+      const bytes = new Uint8Array(await file.arrayBuffer())
+      const start = performance.now()
+      const result = codec.file(bytes, decode)
+      postMessage({blob:new Blob([result]),ms:performance.now()-start})
+      return
+    }
     const image = file instanceof ImageData ? file : await read(file)
     const source = prepare(image, channels)
     const frame = expand(source)

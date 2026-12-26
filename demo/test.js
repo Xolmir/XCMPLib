@@ -38,6 +38,31 @@ try {
     assert.deepEqual(await download('#png'),image)
     assert.ok(await page.isVisible('#decoded'))
   }
+  const signatures={bmp:'424d',webp:'52494646',qoi:'716f6966',jxl:'ff0a',jpg:'ffd8'}
+  for(const [key,signature] of Object.entries(signatures)) {
+    await page.selectOption('#format',key)
+    const bytes=await download('#png')
+    assert.ok(bytes.toString('hex',0,4).startsWith(signature),key)
+    if (key==='bmp') {
+      await page.setInputFiles('#files',{name:'frame.bmp',mimeType:'image/bmp',buffer:bytes})
+      await verify()
+      await page.selectOption('#format','png')
+      assert.deepEqual(await download('#png'), image)
+    }
+  }
+  await page.selectOption('#format','png')
+  await page.click('#binary')
+  const raw=Buffer.from('CMT2 test bytes \0'.repeat(256))
+  async function processBytes(action,name,buffer) {
+    const picker=page.waitForEvent('filechooser')
+    await page.click(action)
+    await (await picker).setFiles({name,mimeType:'application/octet-stream',buffer})
+    await page.waitForSelector('#download')
+    return download('#download')
+  }
+  const packed=await processBytes('#pack','sample.dat',raw)
+  assert.deepEqual(await processBytes('#unpack','sample.dat.cmt',packed),raw)
+  await page.click('#images')
   for(const key of ['alpha','tiles','gradient']) {
     await page.click('[data-sample='+key+']')
     await verify()

@@ -22,3 +22,9 @@ for (const channels of [1, 3, 4]) {
 }
 assert.throws(() => decode(new Uint8Array()))
 assert.throws(() => encode({...image, channels: 0}))
+const {file} = await createCodec()
+for (const bytes of [new Uint8Array(), Uint8Array.of(67,77,84,50,1,2,3),
+                     Uint8Array.of(0,255,128), new Uint8Array(65537)]) {
+  assert.deepEqual(file(file(bytes),true),bytes)
+}
+assert.throws(()=>file(Uint8Array.of(67,77,84,50,1),true))
