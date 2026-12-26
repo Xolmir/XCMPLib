@@ -18,7 +18,7 @@ $(OUT)/codec.mjs $(OUT)/codec.wasm &: $(OBJ)
 	  -sEXPORTED_FUNCTIONS=_malloc,_free,_xcmp_xpxl_bound,_xcmp_xpxl_encode,_xcmp_xpxl_info,_xcmp_xpxl_decode \
 	  -o $(OUT)/codec.mjs
 test: all
-	node test.mjs
+	$(if $(EMSDK_NODE),"$(EMSDK_NODE)",node) test.mjs
 clean:
 	rm -f $(OBJ) $(OBJ:.o=.d) $(OUT)/codec.mjs $(OUT)/codec.wasm
 -include $(OBJ:.o=.d)

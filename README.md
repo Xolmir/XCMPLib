@@ -18,7 +18,7 @@ An experimental lossless image codec written in C and C++. **R16** predicts
 pixels and codes pairs of prediction errors. **A16** adapts its model as it
 reads each block. Both store grayscale, RGB or RGBA pixels in XPXL packets.
 
-[Try it](#quick-start) · [Install](docs/PLATFORMS.md) · [Languages](#languages) · [Tests](#test-coverage) · [Format](docs/XPXL.md) · [Roadmap](ROADMAP.md)
+[Browser demo](https://xolmir.github.io/XCMPLib/) · [Try it](#quick-start) · [Install](docs/PLATFORMS.md) · [Languages](#languages) · [Tests](#test-coverage) · [Format](docs/XPXL.md) · [Roadmap](ROADMAP.md)
 
 ## Six codecs on 100 images
 
@@ -145,17 +145,16 @@ same process. WebAssembly builds the codec into a module.
 ## Test coverage
 
 The badges above link to GitHub Actions on `main`. Open a run to see each
-job and failed step. The table records local evidence before publication.
-A missing badge means the hosted result is unavailable.
+job and failed step. The table summarizes local and hosted checks.
 
-| Workflow | Local evidence |
+| Workflow | Evidence |
 |---|---|
 | [Graphics](.github/workflows/graphics.yml) | 96 local round trips passed across 15 Google WebPs and 9 generated inputs. |
 | [Linux](.github/workflows/test.yml) | Arch x86-64 native and portable suites passed. CTest 4/4, ASan and UBSan subsets passed. |
 | [Linux ARM64](.github/workflows/test.yml) | Earlier Oracle NEON packet checks passed. The hosted job uses Ubuntu ARM64. |
 | [Bindings](.github/workflows/bindings.yml) | Go, Node.js, C#, Python, Rust, Java, Zig and Wasm tests passed on Linux. The TypeScript example passed strict type checking. |
-| [Windows](.github/workflows/windows.yml) | Cross-built CLI passed PNG and XP16 checks under Wine. Native runner pending. |
-| [macOS](.github/workflows/macos.yml) | ARM64 binary cross-linked only. Native runner pending. |
+| [Windows](.github/workflows/windows.yml) | [Native Windows x64](https://github.com/Xolmir/XCMPLib/actions/runs/51948811384) passed CTest and PNG pipes. |
+| [macOS](.github/workflows/macos.yml) | [Native macOS](https://github.com/Xolmir/XCMPLib/actions/runs/51948811419) passed CTest, PNG pipes and Python tests. |
 
 [Run tests locally](docs/GUIDE.md#tests) · [Check binding fixtures](bindings/README.md#integration-tests)
 

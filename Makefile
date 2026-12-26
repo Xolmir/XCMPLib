@@ -43,9 +43,11 @@ src/%.o: src/%.c src/manual.h
 src/%.o: src/%.cpp src/manual.h
 	$(CXX) -pthread $(CXXFLAGS) $(NOVEC) -fPIC -c $< -o $@
 check-native: all
-	$(CC) $(CFLAGS) $(LDFLAGS) -Iinclude tests/api.c -L. -lxcmplib -o tests/api
+	$(CC) $(CFLAGS) -Iinclude -c tests/api.c -o src/test_api.o
+	$(CXX) $(LDFLAGS) src/test_api.o -L. -lxcmplib -o tests/api
 	LD_LIBRARY_PATH=. ./tests/api
-	$(CC) $(CFLAGS) $(LDFLAGS) -Iinclude tests/stream.c -L. -lxcmplib -o tests/stream
+	$(CC) $(CFLAGS) -Iinclude -c tests/stream.c -o src/test_stream.o
+	$(CXX) $(LDFLAGS) src/test_stream.o -L. -lxcmplib -o tests/stream
 	LD_LIBRARY_PATH=. ./tests/stream
 check: export PYTHONDONTWRITEBYTECODE := 1
 check: check-native

@@ -41,7 +41,8 @@ def adapters(extra):
     yield "png", lambda im: pillow_encode(im, "PNG", {"compress_level":6}), pillow_decode
     if features.check("webp"):
         yield "webp", lambda im: pillow_encode(im, "WEBP", dict(lossless=True, exact=True, method=4)), pillow_decode
-    if ".qoi" in Image.registered_extensions():
+    Image.init()
+    if "QOI" in Image.OPEN and "QOI" in Image.SAVE:
         yield "qoi", lambda im: pillow_encode(im, "QOI", {}), pillow_decode
     try:
         import imagecodecs as ic
