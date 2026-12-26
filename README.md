@@ -108,6 +108,12 @@ make -j4
 ./xcmp -d coffee.xpxl restored.png
 ```
 
+The CLI reads and writes PNG, BMP and QOI. [Optional packages](docs/PLATFORMS.md#optional-image-formats)
+enable JPEG, WebP, TIFF and JPEG XL. Run `./xcmp --help` to check your build.
+Decode selects the output extension or accepts `-f`, for example
+`./xcmp -d -f bmp coffee.xpxl - > coffee.bmp`. JPEG output is lossy.
+See [format limits and metadata](docs/GUIDE.md#command-line).
+
 The restored PNG has the same pixels. Its compressed bytes and ancillary
 chunks may differ. Keep your originals while the formats are experimental.
 
@@ -123,7 +129,7 @@ chunks may differ. Keep your originals while the formats are experimental.
 [Demo source](demo/) · [WebAssembly build](bindings/wasm/README.md)
 
 Compare R16, A16, PNG, WebP, QOI and JPEG XL in the [live demo](https://xolmir.github.io/XCMPLib/).
-Open XPXL and choose PNG, BMP, WebP, QOI, JPEG XL or lossy JPEG.
+Paste images with Ctrl+V or ⌘V, or open XPXL and choose PNG, BMP, WebP, QOI, JPEG XL or lossy JPEG.
 Batch image measurements can be exported as CSV or JSON.
 The browser checks decoded pixels and shows a difference map. Canvas may
 change hidden RGB when reading JPEG or WebP. For build instructions and

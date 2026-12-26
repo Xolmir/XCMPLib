@@ -3,7 +3,7 @@
 
 /*
  * image_cli.cpp
- *   Convert between PNG and XPXL and verify pixels and metadata.
+ *   Convert between still images and XPXL and verify pixels and metadata.
  *
  * Maintained by:
  *   Xolmir (İsmail Efe Telli) <xolmir@proton.me>
@@ -11,6 +11,8 @@
 
 #include "../include/xcmplib.h"
 #include "cli_io.hpp"
+#include "image_formats.hpp"
+#include <cctype>
 #include <cstdio>
 #include <cstring>
 #include <iostream>
@@ -21,17 +23,8 @@
 
 namespace {
 using xcmp::Bytes;
-using cli::File;
-struct Image {
-    xcmp_image info{};
-    Bytes pixels, exif, icc;
-    bool wide = false;
-};
-
-void check(bool ok, const char *message) {
-    if (!ok)
-        throw std::runtime_error(message);
-}
+using cli::Image;
+using cli::check;
 
 // Reject the input instead of silently discarding bad ancillary chunks.
 void warning(png_structp png, const char *message) { png_error(png, message); }
@@ -188,12 +181,19 @@ void verify(const Image &image, const xcmp_image &im, const Bytes &pixels) {
 }
 } // namespace
 
-int image_main(bool encode, bool strip, unsigned engine, const char *input_path, const char *output_path) {
+int image_main(bool encode, bool strip, unsigned engine, const char *input_path, const char *output_path, const char *format) {
     Image image;
     Bytes packet, pixels, png;
     if (encode) {
-        auto input = cli::open_input(input_path);
-        read_png(input.get(), image, strip);
+        auto file = cli::open_input(input_path);
+        int first = std::fgetc(file.get());
+        check(first != EOF && std::ungetc(first, file.get()) != EOF, "Cannot read image signature");
+        if (first == 0x89) {
+            read_png(file.get(), image, strip);
+        } else {
+            cli::read_other(cli::read_all(file.get(), XCMP_MAX_PIXELS_BYTES + XCMP_MAX_METADATA_BYTES +
+                                                        (8u << 20)), image);
+        }
         packet.resize((image.wide ? xcmp_xp16_bound : xcmp_xpxl_bound)(&image.info));
         size_t n = (image.wide ? xcmp_xp16_encode : xcmp_xpxl_encode)(&image.info, image.pixels.data(), image.pixels.size(), engine,
                                     packet.data(), packet.size());
@@ -210,10 +210,22 @@ int image_main(bool encode, bool strip, unsigned engine, const char *input_path,
     if (!encode) {
         if (strip)
             strip_metadata(info);
-        write_png(info, pixels, png, wide);
-        read_png(nullptr, image, false, &png);
+        std::string name(output_path);
+        auto dot = name.find_last_of('.');
+        auto slash = name.find_last_of("/\\");
+        std::string ext = format ? format : dot != std::string::npos &&
+            (slash == std::string::npos || dot > slash) ? name.substr(dot + 1) : "png";
+        for (auto &ch : ext) ch = std::tolower(static_cast<unsigned char>(ch));
+        if (ext == "png") {
+            write_png(info, pixels, png, wide);
+            read_png(nullptr, image, false, &png);
+            verify(image, info, pixels);
+        } else {
+            cli::export_other(ext, info, pixels, wide, png);
+        }
+    } else {
+        verify(image, info, pixels);
     }
-    verify(image, info, pixels);
     const Bytes &out = encode ? packet : png;
     cli::write_all(output_path, out);
     if (!cli::standard(output_path))

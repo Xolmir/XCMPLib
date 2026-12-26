@@ -28,6 +28,6 @@ explicitly selectable. There is no planned automatic per-block engine switch.
 Start with a clean checkout. Run `make -j4 check` and `make benchmark`.
 Repeat with `make -j4 PORTABLE=1 check` in another clean tree. Make does not
 track changes to compiler flags. Run `make check-sanitize` for the native C
-and general codec subset. Test CMake with CTest as described in the README.
+and image CLI tests. Test CMake with CTest as described in the README.
 Keep private measurements outside the repository. Publish only results that
 can be reproduced with public inputs.

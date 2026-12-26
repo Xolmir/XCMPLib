@@ -8,6 +8,25 @@ The full Linux suite ran on Arch x86-64. The other distributions below are
 installation recipes. See [test coverage](../README.md#test-coverage) for
 the distinction between native runs, cross-builds and hosted jobs.
 
+## Optional image formats
+
+PNG, BMP and QOI are in every CLI build. The [QOI implementation](../third_party/qoi/qoi.h)
+is from [phoboslab/qoi](https://github.com/phoboslab/qoi) under the MIT license.
+Make and CMake detect each additional codec independently with pkg-config.
+The library and language bindings do not link these dependencies.
+
+| Format | pkg-config | Ubuntu 24.04 | Arch | Homebrew |
+| --- | --- | --- | --- | --- |
+| JPEG | libturbojpeg >= 2 | libturbojpeg0-dev | libjpeg-turbo | jpeg-turbo |
+| WebP | libwebp >= 1 | libwebp-dev | libwebp | webp |
+| TIFF | libtiff-4 | libtiff-dev | libtiff | libtiff |
+| JPEG XL | libjxl >= 0.7 | libjxl-dev | libjxl | jpeg-xl |
+
+After installing packages or switching options, run `make clean && make -j4`
+or reconfigure CMake. For a minimal CLI use `make clean && make MINIMAL=1`
+or `cmake -S . -B build -DXCMP_EXTRA_FORMATS=OFF`. Check `xcmp --help`
+for the enabled formats.
+
 ## Linux dependencies
 
 **Debian and Ubuntu**

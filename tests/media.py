@@ -4,7 +4,7 @@
 # media.py
 # Maintained by: Xolmir (İsmail Efe Telli) <xolmir@proton.me>
 
-"""Apply reversible media filters and test CMT2 compression."""
+"""Apply reversible media filters for kernel tests."""
 import os, ctypes, argparse, struct, subprocess, tempfile, zlib
 from pathlib import Path
 
@@ -105,43 +105,3 @@ def transform(data,mode,w,h,inverse):
     buf=ctypes.create_string_buffer(len(data))
     check(_lib.media_filter(bytes(data),buf,len(data),mode,w,h,int(inverse))==1)
     return buf.raw
-
-def compact(op,data,minimum=256,image31=False):
-    with tempfile.TemporaryDirectory() as td:
-        a,b = Path(td)/'input',Path(td)/'output'
-        a.write_bytes(data)
-        subprocess.run([EXE,*(['--a16'] if image31 else []),'--min',str(minimum),op,a,b],check=True,stdout=subprocess.DEVNULL)
-        return b.read_bytes()
-
-def decode(pkt):
-    check(len(pkt)>=HEADER.size)
-    magic,mode,w,h,n,crc = HEADER.unpack_from(pkt)
-    check(magic==b'CMR1' and 1<=mode<=3)
-    data = compact('d',pkt[HEADER.size:])
-    check(len(data)==n)
-    raw = transform(data,mode,w,h,True)
-    check(zlib.crc32(raw)==crc)
-    return raw
-
-def encode(data,mode,w,h,minimum=256,image31=False):
-    check(0<=w<=65535 and 0<=h<=65535)
-    payload = compact('c',transform(data,mode,w,h,False),minimum,image31)
-    pkt = HEADER.pack(b'CMR1',mode,w,h,len(data),zlib.crc32(data))+payload
-    check(decode(pkt)==data)
-    return pkt
-
-if __name__=='__main__':
-    parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('kind',choices=KINDS+['d'])
-    parser.add_argument('src',type=Path)
-    parser.add_argument('dst',type=Path)
-    parser.add_argument('--width',type=int,default=0)
-    parser.add_argument('--height',type=int,default=0)
-    a=parser.parse_args()
-    if a.dst.exists():
-        parser.error('Output already exists')
-    data=a.src.read_bytes()
-    out=decode(data) if a.kind=='d' else encode(data,KINDS.index(a.kind)+1,a.width,a.height)
-    with a.dst.open('xb') as f:
-        f.write(out)
-    print(a.src.name,len(data),len(out))

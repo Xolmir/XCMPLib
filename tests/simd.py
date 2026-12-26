@@ -72,13 +72,19 @@ def main():
         src,pkt,back=(Path(t)/k for k in 'abc')
         for size in [1,15,16,31,32,33,65,511,4099,65537]:
             data=(rng.randbytes(75)+b'abc'*60)*(size//255+1)
-            src.write_bytes(data[:size])
+            from PIL import Image
+            shape=(257,257) if size==65537 else (size,1)
+            pixels=(data*2)[:shape[0]*shape[1]]
+            Image.frombytes('L',shape,pixels).save(src,'PNG')
             packets=[]
             for k,other in [('avx2','scalar'),('scalar','avx2')]:
-                sp.run([exe,'--verify','--min','4096','c',src,pkt],env=env[k],check=True,stdout=sp.DEVNULL)
+                sp.run([exe,'-e','-m','a16',src,pkt],env=env[k],check=True,stdout=sp.DEVNULL)
                 packets.append(pkt.read_bytes())
-                sp.run([exe,'d',pkt,back],env=env[other],check=True,stdout=sp.DEVNULL)
-                eq(back.read_bytes(),data[:size]);pkt.unlink();back.unlink()
+                sp.run([exe,'-d',pkt,back],env=env[other],check=True,stdout=sp.DEVNULL)
+                with Image.open(back) as image:
+                    eq(image.tobytes(),pixels)
+                pkt.unlink()
+                back.unlink()
             eq(*packets)
     print('10 çapraz paket testi OK')
 

@@ -55,9 +55,32 @@ codec workspace and copies. See [format limits](#format-and-limits).
 | Encode with R16 | `./xcmp -e input.png output.xpxl` |
 | Encode with A16 | `./xcmp -e -m a16 input.png output.xpxl` |
 | Decode either engine | `./xcmp -d input.xpxl output.png` |
-| Compress arbitrary bytes | `./xcmp c input.bin output.cmt` |
-| Restore arbitrary bytes | `./xcmp d output.cmt restored.bin` |
+| Choose output by extension | `./xcmp -d input.xpxl output.bmp` |
+| Write QOI to stdout | `./xcmp -d -f qoi input.xpxl - > output.qoi` |
 | Check the selected CPU path | `./xcmp --simd` |
+
+Run `./xcmp --help` for the formats in your build. The CLI detects the input
+from its bytes, including on stdin. XPXL and XP16 store pixels without a
+source file type. Decode uses the destination extension, with PNG as the
+default for stdout and names without an extension. Override with `-f` or
+`--format`. Unknown extensions fail. See [optional libraries](PLATFORMS.md#optional-image-formats).
+
+| Still image | CLI support |
+| --- | --- |
+| PNG | 8 or 16 bits, optional EXIF and ICC |
+| BMP | 24-bit BGR or 32-bit BGRA with standard byte order |
+| QOI | 8-bit RGB or RGBA |
+| JPEG (`.jpg`, `.jpeg`) | Lossy output, quality 95. Transparency is rejected. |
+| WebP | Single frame, lossless output with exact RGB under transparency |
+| TIFF (`.tif`, `.tiff`) | Single-page, top-left, stripped, contiguous unsigned gray, RGB or straight RGBA, 8 or 16 bits |
+| JPEG XL (`.jxl`) | Single frame, integer samples, lossless 8 or 16-bit output |
+
+Only PNG imports and exports EXIF and ICC. For other outputs, explicitly
+use `--strip` if the packet has metadata. Non-PNG inputs use decoded samples
+without orientation tags or color profiles. Gray expands to RGB for BMP,
+QOI and WebP. WebP may omit an entirely opaque alpha plane. 16-bit packets
+require PNG, TIFF or JPEG XL. Lossless outputs are decoded and checked
+before writing. JPEG output is checked for readability and dimensions.
 
 The long forms are `--encode`, `--decode`, `--engine`, `--strip` and `--help`. Options precede filenames. Use `--` to end option parsing, as in `./xcmp -e -- -photo.png photo.xpxl`. Named output files must be new. The CLI checks each image round trip before writing.
 
@@ -76,12 +99,11 @@ must pass before accepting the complete output.
 
 ### Pipes
 
-A single `-` selects stdin or stdout. The following PNG and general file commands buffer one complete image or file in memory. When stdout carries binary data, diagnostics go to stderr.
+A single `-` selects stdin or stdout. These commands buffer a complete image in memory. When stdout carries binary data, diagnostics go to stderr.
 
 ```sh
 ./xcmp -e photo.png - | ./xcmp -d - restored.png
-./xcmp c - - < input.bin | ./xcmp d - - > restored.bin
-cmp input.bin restored.bin
+./xcmp -e photo.bmp - | ./xcmp -d -f qoi - - > restored.qoi
 ```
 
 Shell redirection can overwrite files. Choose a fresh destination for `>`.
@@ -160,11 +182,11 @@ Set `XCMP_THREADS` from 1 to 12 before starting a process to cap workers per cal
 - New `.xpxl` packets retain the `CPI2` signature. The header records dimensions, channels, storage code, EXIF and ICC lengths, and a pixel CRC32. Metadata and the payload follow, with a final CRC32 over the preceding bytes.
 - Codes 7–8 use zero blocks, 9–10 add up to six bands, and 11–12 add centered chroma. Codes 13–14 allow up to twelve bands and use either separate alpha contexts for four stored planes or a zero/nonzero transition model for three. The even code in each of these pairs restores an omitted opaque alpha plane.
 - Older readers reject unfamiliar storage codes. The current decoder retains codes 0–6 and legacy CPI1 support. R8 is available for historical tests only.
-- Combined EXIF and ICC data is limited to 16 MiB. The general CMT2 CLI limits decoded files to 512 MiB. These limits apply to data sizes. Peak memory includes working buffers and verification copies.
+- Combined EXIF and ICC data is limited to 16 MiB. Non-PNG image files are limited to 536 MiB on input. These limits apply to data sizes. Peak memory includes working buffers and verification copies.
 
 ### Handling untrusted data
 
-The format is experimental. Keep originals and use trusted inputs. CRC32 checks for corruption. It cannot authenticate a sender or detect malware. XPXL preserves metadata, which can include personal information. CMT2 can restore arbitrary bytes. Never execute decoded files automatically.
+The format is experimental. Keep originals and use trusted inputs. CRC32 checks for corruption. It cannot authenticate a sender or detect malware. XPXL preserves metadata, which can include personal information.
 
 For a service processing uploads, run the CLI in a separate unprivileged process with memory, CPU, time and output limits. Restrict filesystem and network access. Keep libpng and zlib updated.
 
@@ -172,7 +194,7 @@ For a service processing uploads, run the CLI in a separate unprivileged process
 
 ### Local tests
 
-`make check-native` runs the C API tests. The full suite also requires Python 3.10+ and Pillow with LittleCMS support. Run `make -j4 check-sanitize` with Clang, compiler-rt and Python installed to exercise the C API and general codec tests under AddressSanitizer and UndefinedBehaviorSanitizer in a temporary build.
+`make check-native` runs the C API tests. The full suite also requires Python 3.10+ and Pillow with LittleCMS support. Run `make -j4 check-sanitize` with Clang, compiler-rt and Python installed to exercise the C API and image CLI tests under AddressSanitizer and UndefinedBehaviorSanitizer in a temporary build.
 
 ```sh
 make -j4 check

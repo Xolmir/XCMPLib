@@ -87,14 +87,11 @@ lib.r16_lean_encode.restype = S
 lib.r16_table_decode.argtypes = lib.r16_decode.argtypes
 lib.r16_table_decode.restype = ct.c_int
 
-def a16(data):
-    with tempfile.TemporaryDirectory() as td:
-        a,b=Path(td)/'in',Path(td)/'out'
-        a.write_bytes(data)
-        status=subprocess.check_output([media.EXE,'--a16','c',a,b],text=True)
-        return b.read_bytes(),status.split('modes=')[-1].strip().rstrip(',')
-
-mod31 = a16
+def a16(source):
+    import xpxl
+    packet,kind,_=xpxl.pack(source,engine='a16')
+    payload=packet[H2.size:-4]
+    return payload, (str((payload[17] >> 2) & 31)+'/' if kind=='a16' else '')
 
 def _encode_pixels(tr,w,h,planes,mode,opaque):
     tables = mode in ('r16-table','r16-plus','r16-lean')
@@ -146,7 +143,7 @@ def _pack_variant(source,meta,engine,*,sizes=None):
         if not omit_alpha and tr is None:
             tr=transform(raw,w,h,c,False)
         if mode=='a16':
-            blob,modes=a16(tr)
+            blob,modes=a16(source)
             storage=mode
         elif omit_alpha:
             rgb=Image.frombytes('RGBA',(w,h),raw).convert('RGB').tobytes()
@@ -180,8 +177,7 @@ def _unpack_reference(pkt):
         planes = 3 if opaque else c
         if mode=='a16':
             check(data[:5]==b'CMT2\x01' and int.from_bytes(data[5:13],'big')==n)
-            tr=media.compact('d',data)
-            check(len(tr)==n)
+            return unpack(pkt)
         else:
             fn=lib.r16_decode if mode!='r8' else lib.r8_decode
             if mode in ('r16-table','r16-plus'):

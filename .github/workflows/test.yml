@@ -15,9 +15,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: sudo apt-get update && sudo apt-get install -y libpng-dev zlib1g-dev python3-pil
+      - run: sudo apt-get update && sudo apt-get install -y libpng-dev zlib1g-dev python3-pil pkg-config libturbojpeg0-dev libtiff-dev libjxl-dev libwebp-dev
       - id: suite
-        run: make -j2 PORTABLE=${{ matrix.portable }} check
+        run: REQUIRE_FORMATS=1 make -j2 PORTABLE=${{ matrix.portable }} check
       - id: corpus
         name: Check corpus hashes and report
         if: matrix.portable == 0
@@ -67,5 +67,5 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: sudo apt-get update && sudo apt-get install -y clang libclang-rt-dev libpng-dev zlib1g-dev python3-pil
+      - run: sudo apt-get update && sudo apt-get install -y clang libclang-rt-dev libpng-dev zlib1g-dev python3-pil pkg-config libturbojpeg0-dev libtiff-dev libjxl-dev libwebp-dev
       - run: make -j2 check-sanitize

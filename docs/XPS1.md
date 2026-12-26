@@ -19,7 +19,7 @@ cmp input.rgb restored.rgb
 
 The encoder defaults to R16 and also accepts a16. The CLI limits decoded
 pixels to 512 MiB in either direction. No PNG headers, EXIF or ICC data
-are included. Existing PNG and general file commands still buffer input.
+are included. The still-image commands still buffer input.
 
 ## C API
 

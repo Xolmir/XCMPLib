@@ -16,7 +16,7 @@ ifeq ($(PORTABLE),1)
 NOVEC += -DCOMPACT_PORTABLE
 endif
 CORE := $(patsubst %.c,%.o,$(wildcard src/*.c))
-OBJ := $(CORE) src/stream.o src/stream_cli.o src/compact.o src/image_cli.o src/pixels.o src/xpxl.o
+OBJ := $(CORE) src/stream.o src/stream_cli.o src/compact.o src/image_cli.o src/image_formats.o src/pixels.o src/xpxl.o
 PREFIX ?= /usr/local
 LIBDIR ?= $(PREFIX)/lib
 all: xcmp libxcmplib.so libxcmplib.a
@@ -27,8 +27,24 @@ libfilters.so: libxcmplib.so
 src/pixels.o src/xpxl.o: src/parallel.hpp
 src/pixels.o: include/xcmplib.h src/r16_tables.hpp src/r16_bands.hpp
 src/compact.o src/image_cli.o: src/cli_io.hpp src/a16.hpp include/xcmplib.h
+src/image_cli.o src/image_formats.o: src/image_formats.hpp
+src/image_formats.o: third_party/qoi/qoi.h
+PKG_CONFIG ?= pkg-config
+define optional_codec
+ifneq ($(shell $(PKG_CONFIG) --exists '$(2)' 2>/dev/null && echo yes),)
+FORMAT_FLAGS += -DHAVE_$(1) $(shell $(PKG_CONFIG) --cflags '$(2)')
+FORMAT_LIBS += $(shell $(PKG_CONFIG) --libs '$(2)')
+endif
+endef
+ifeq ($(MINIMAL),)
+$(eval $(call optional_codec,JPEG,libturbojpeg >= 2))
+$(eval $(call optional_codec,WEBP,libwebp >= 1))
+$(eval $(call optional_codec,TIFF,libtiff-4))
+$(eval $(call optional_codec,JXL,libjxl >= 0.7))
+endif
+src/image_formats.o: override CXXFLAGS += $(FORMAT_FLAGS)
 xcmp: $(OBJ)
-	$(CXX) -pthread $(LDFLAGS) $^ -lpng -lz -o $@
+	$(CXX) -pthread $(LDFLAGS) $^ $(FORMAT_LIBS) -lpng -lz -o $@
 src/core.o: src/compact.cpp src/manual.h src/a16.hpp
 	$(CXX) -pthread $(CXXFLAGS) $(NOVEC) -DXCMP_LIBRARY -fPIC -c $< -o $@
 src/stream.o src/stream_cli.o: include/xcmplib.h
@@ -55,7 +71,7 @@ check: check-native
 	$(CXX) $(CXXFLAGS) -Iinclude tests/cpp_api.cpp libxcmplib.a -pthread -lz -o tests/cpp_api
 	./tests/cpp_api
 	XCMPLIB_LIBRARY="$(CURDIR)/libxcmplib.so" python3 bindings/python/test_codec.py
-	python3 tests/check.py
+	python3 tests/formats.py
 	python3 tests/simd.py
 	python3 tests/image.py
 	python3 tests/native.py
@@ -69,13 +85,13 @@ SAN_FLAGS := -O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sa
 check-sanitize:
 	@set -eu; dir=$$(mktemp -d); trap 'rm -rf -- "$$dir"' EXIT; \
 	mkdir "$$dir/src" "$$dir/tests"; \
-	cp Makefile "$$dir"; cp -R include "$$dir"; \
+	cp Makefile "$$dir"; cp -R third_party include "$$dir"; \
 	cp src/*.c src/*.cpp src/*.h src/*.hpp "$$dir/src"; \
-	cp tests/api.c tests/stream.c tests/check.py tests/extra.py "$$dir/tests"; \
+	cp tests/api.c tests/stream.c tests/formats.py "$$dir/tests"; \
 	$(MAKE) -C "$$dir" CC=clang CXX=clang++ \
 	    CFLAGS="-std=c11 $(SAN_FLAGS)" CXXFLAGS="-std=c++17 $(SAN_FLAGS)" \
 	    LDFLAGS="-fsanitize=address,undefined" check-native; \
-	python3 "$$dir/tests/check.py"; python3 "$$dir/tests/extra.py"
+	python3 "$$dir/tests/formats.py"
 clean:
 	rm -f src/*.o compact libfilters.so xcmp libxcmplib.so libxcmplib.a tests/api tests/stream tests/cpp_api
 install: all

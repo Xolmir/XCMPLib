@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Remove standalone file compression from the CLI, browser demo and WebAssembly
+  wrapper. Use commit `ed959e5` to restore older standalone CMT2 files.
+  A16 image packets remain compatible.
+- Add BMP, QOI and optional JPEG, WebP, TIFF and JPEG XL to the CLI.
+- Accept pasted images in the demo with selectable pixel limits.
+
 - Raise the decoded pixel limit to 512 MiB. Readers built with the previous
   256 MiB limit reject larger images. Applications can set a lower decode
   budget. Peak working memory can exceed the pixel limit.

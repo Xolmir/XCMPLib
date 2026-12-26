@@ -32,18 +32,21 @@ inline File open_input(const char *path) {
     return file;
 }
 
-inline xcmp::Bytes read_all(const char *path, size_t limit) {
-    auto file = open_input(path);
+inline xcmp::Bytes read_all(FILE *file, size_t limit) {
     xcmp::Bytes bytes;
     uint8_t block[65536];
-    while (size_t n = std::fread(block, 1, sizeof block, file.get())) {
+    while (size_t n = std::fread(block, 1, sizeof block, file)) {
         if (n > limit - bytes.size())
             throw std::runtime_error("Input exceeds the configured byte limit");
         bytes.insert(bytes.end(), block, block + n);
     }
-    if (std::ferror(file.get()))
+    if (std::ferror(file))
         throw std::runtime_error("Cannot read input");
     return bytes;
+}
+
+inline xcmp::Bytes read_all(const char *path, size_t limit) {
+    return read_all(open_input(path).get(), limit);
 }
 
 inline void write_all(const char *path, const xcmp::Bytes &bytes) {

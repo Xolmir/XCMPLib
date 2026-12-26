@@ -141,14 +141,6 @@ def bench(p,a,index):
         row[key+'_B']=len(blob)
         verify_png(blob,source,meta)
         print(len(blob),'B,',row[key+'_ms'],'ms',flush=True)
-    if a.compare and c==3:
-        for key,quick in [('only_a16',True),('full',False)]:
-            def run():
-                f=media.transform(raw,2,w,h,False)
-                return media.HEADER.pack(b'CMR1',2,w,h,len(raw),zlib.crc32(raw))+media.compact('c',f,65536,quick)
-            blob,row[key+'_ms']=measure(run,1)
-            row[key+'_B']=len(blob)
-            check(media.decode(blob)==raw)
     row['status']='OK'
     row['wall_ms']=round((time.perf_counter()-start)*1000,2)
     return row
@@ -195,7 +187,6 @@ def main():
     b.add_argument('--repeat',type=int,default=1)
     b.add_argument('--png-repeat',type=int,default=1)
     b.add_argument('--png',choices=['6','9','both','none'],default='6')
-    b.add_argument('--compare',action='store_true',help='Also test CMR1 A16 and the general encoder on RGB (slow).')
     b.add_argument('--csv',type=Path,default=Path('images.csv'))
     a=ap.parse_args()
     if a.op=='c':
@@ -218,7 +209,7 @@ def main():
     random.Random(a.seed).shuffle(candidates)
     if not candidates:ap.error('No images found')
     chosen=candidates[:a.limit or None]
-    fields='id w h format raw_B exif_B icc_B engine used simd a16_trials repeat png_repeat cpi_B cpi_ms decode_ms png6_B png6_ms png_opt_B png_opt_ms only_a16_B only_a16_ms full_B full_ms wall_ms status'.split()
+    fields='id w h format raw_B exif_B icc_B engine used simd a16_trials repeat png_repeat cpi_B cpi_ms decode_ms png6_B png6_ms png_opt_B png_opt_ms wall_ms status'.split()
     rows=[]
     Image.init()
     print(f'{len(chosen)} images, {a.engine} ×{a.repeat}, {simd()}, PNG {a.png} ×{a.png_repeat}',flush=True)

@@ -703,15 +703,17 @@ Bytes a16_decode(const Bytes &payload) {
 #include "../include/xcmplib.h"
 
 int stream_main(int, char **);
-int image_main(bool encode, bool strip, unsigned engine, const char *input, const char *output);
+int image_main(bool encode, bool strip, unsigned engine, const char *input, const char *output, const char *format);
+const char *image_formats();
 
 static int usage(ostream &out, int status) {
-    out << "Usage: xcmp -e [-m r16|a16] [-s] [--] input.png output.xpxl\n"
+    out << "Usage: xcmp -e [-m r16|a16] [-s] [--] input.image output.xpxl\n"
         << "       xcmp stream-encode WIDTH HEIGHT CHANNELS [r16|a16] < raw > stream\n"
         << "       xcmp stream-decode < stream > raw\n"
-        << "       xcmp -d [-s] [--] input.xpxl output.png\n"
-        << "       xcmp [--min 256..65536] [--tree] [--a16] [--verify] c input packet | d packet output | test input\n"
-        << "  -e, --encode         Encode a PNG image\n"
+        << "       xcmp -d [-s] [-f format] [--] input.xpxl output.image\n"
+        << "  Image formats: " << image_formats() << "\n"
+        << "  -f, --format NAME    Output format (default: extension, PNG for stdout)\n"
+        << "  -e, --encode         Encode a still image\n"
         << "  -d, --decode         Decode an XPXL image\n"
         << "  -m, --engine NAME    Select r16 (default) or a16 for encoding\n"
         << "  Use - for standard input or standard output.\n"
@@ -730,17 +732,16 @@ int main(int argc,char **argv){
         const option options[] = {
             {"encode", no_argument, nullptr, 'e'}, {"decode", no_argument, nullptr, 'd'},
             {"engine", required_argument, nullptr, 'm'}, {"help", no_argument, nullptr, 'h'},
-            {"strip", no_argument, nullptr, 's'}, {"simd", no_argument, nullptr, 'S'}, {"tree", no_argument, nullptr, 't'},
-            {"verify", no_argument, nullptr, 'v'}, {"min", required_argument, nullptr, 'b'},
-            {"a16", no_argument, nullptr, 'a'}, {"image31", no_argument, nullptr, 'a'},
+            {"strip", no_argument, nullptr, 's'}, {"simd", no_argument, nullptr, 'S'},
+            {"format", required_argument, nullptr, 'f'},
             {nullptr, 0, nullptr, 0}
         };
-        Settings cfg;
+        const char *format = nullptr;
         int action = 0;
         unsigned engine = 0;
-        bool general = false, strip = false;
+        bool strip = false;
         int flag;
-        while ((flag = getopt_long(argc, argv, "+edsm:h", options, nullptr)) != -1) {
+        while ((flag = getopt_long(argc, argv, "+edsm:f:h", options, nullptr)) != -1) {
             switch (flag) {
             case 'h': return usage(cout, 0);
             case 's': strip = true; break;
@@ -758,50 +759,18 @@ int main(int argc,char **argv){
                 else if (string(optarg) == "r16") engine = XCMP_R16;
                 else return usage(cerr, 1);
                 break;
-            case 'a': general = cfg.a16 = true; break;
-            case 'v': general = cfg.verify = true; break;
-            case 't': general = cfg.trace = true; break;
-            case 'b': {
-                general = true;
-                size_t consumed;
-                auto limit = stoul(optarg, &consumed);
-                if (optarg[consumed] || limit < 256 || limit > BLOCK) return usage(cerr, 1);
-                cfg.limit = limit;
+            case 'f':
+                if (format || !*optarg) return usage(cerr, 1);
+                format = optarg;
                 break;
-            }
             default: return usage(cerr, 1);
             }
         }
         int i = optind;
-        if ((strip && !action) || (engine && action != 'e')) return usage(cerr, 1);
-        if (action) {
-            if (general || argc - i != 2) return usage(cerr, 1);
-            return image_main(action == 'e', strip, engine ? engine : unsigned(XCMP_R16), argv[i], argv[i+1]);
-        }
-        string op = i < argc ? argv[i++] : "";
-        if (!((op == "test" && argc-i == 1) || ((op == "c" || op == "d") && argc-i == 2)))
+        if (!action || argc-i != 2 || (engine && action != 'e') || (format && action != 'd'))
             return usage(cerr, 1);
-        Data input = cli::read_all(argv[i], MAX_FILE_BYTES + (op == "d"));
-        if (input.size() > MAX_FILE_BYTES && !(marked(input) && input[4] == 0))
-            throw runtime_error("CMT2 input exceeds 512 MiB");
-        Stats stats;stats.trace=cfg.trace;
-        Data out;
-        if(op=="d")out=unpack(input,stats);
-        else{
-            out=pack(input,cfg);
-            require(unpack(out,stats)==input);
-        }
-        if (op != "test") cli::write_all(argv[i+1], out);
-        auto &report = op != "test" && cli::standard(argv[i+1]) ? cerr : cout;
-        report<<"in="<<input.size()<<" out="<<out.size()<<" modes=";
-        for(int m=0;m<32;m++)if(stats.leaves[m])report<<m<<"/"<<stats.leaves[m]<<"/"<<stats.bytes[m]<<",";
-        report<<"\n";
-        if(cfg.verify){
-            report<<"verified=";
-            for(int m=0;m<32;m++)if(cfg.checked[m])report<<m<<"/"<<cfg.checked[m]<<",";
-            report<<"\n";
-        }
-        return 0;
+        return image_main(action == 'e', strip, engine ? engine : unsigned(XCMP_R16),
+                          argv[i], argv[i+1], format);
     }catch(const exception &e){cerr<<e.what()<<"\n";return 2;}
 }
 #endif

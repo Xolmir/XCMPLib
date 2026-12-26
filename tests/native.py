@@ -113,11 +113,8 @@ with tempfile.TemporaryDirectory() as d:
 print('Native PNG and XPXL round trips OK')
 
 
-for raw in (b'', b'CMT2' + bytes(range(256)), bytes(65537)):
-    packed = subprocess.check_output([root / 'xcmp', 'c', '-', '-'], input=raw,
-                                     stderr=subprocess.PIPE)
-    restored = subprocess.check_output([root / 'xcmp', 'd', '-', '-'], input=packed,
-                                       stderr=subprocess.PIPE)
-    assert restored == raw
+for args in [('c','-','-'), ('d','-','-'), ('test','-'), ('--a16','-e','-','-'),
+             ('--tree',), ('--verify',), ('--image31',), ('--min','4096')]:
+    run(*args, success=False)
 bad = subprocess.run([root / 'xcmp', '-d', '-', '-'], input=b'bad', capture_output=True)
 assert bad.returncode > 0 and not bad.stdout
