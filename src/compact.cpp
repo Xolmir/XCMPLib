@@ -654,7 +654,7 @@ Data pack(const Data &d,Settings &cfg){
     if(!marked(d))return d;
     Data raw=d;raw.insert(raw.begin()+4,0);return raw;
 }
-Data unpack(const Data &p,Stats &stats,size_t limit=MAX_FILE_BYTES){
+Data unpack(const Data &p,Stats &stats){
     if(!marked(p)){stats.bytes[0]=p.size();stats.leaves[0]=!!p.size();return p;}
     require(p.size()>=5);
     if(p[4]==0){
@@ -663,7 +663,7 @@ Data unpack(const Data &p,Stats &stats,size_t limit=MAX_FILE_BYTES){
     require(p[4]==1);
     Reader r{p,40};
     U size=r.get(64),checksum=r.get(32);
-    require(size && size <= limit && (size-1)/BLOCK+1<=(p.size()-17)/2);
+    require(size && size <= MAX_FILE_BYTES && (size-1)/BLOCK+1<=(p.size()-17)/2);
     Data d;
     while(d.size()<size){
         auto block=readTree(r,min<U>(BLOCK,size-d.size()),d.size(),stats);
@@ -693,22 +693,6 @@ Bytes a16_decode(const Bytes &payload) {
     return unpack(payload, stats);
 }
 }
-#ifdef __EMSCRIPTEN__
-// A positive result is one plus the length so empty files remain valid.
-extern "C" size_t xcmp_file(const Byte *src, size_t n, Byte *dst, size_t cap, int decode) try {
-    constexpr size_t limit = 16u << 20;
-    if (!src || !dst || n > limit + (decode != 0)) return 0;
-    std::lock_guard<std::mutex> lock(xcmp::scratch);
-    Data input(src, src + n);
-    Stats stats;
-    Settings cfg;
-    Data output = decode ? unpack(input, stats, min(limit, cap)) : pack(input, cfg);
-    if (output.size() > cap || (decode && output.size() > limit)) return 0;
-    if (!decode && unpack(output, stats, limit) != input) return 0;
-    copy(output.begin(), output.end(), dst);
-    return output.size()+1;
-} catch (...) { return 0; }
-#endif
 #ifndef XCMP_LIBRARY
 #include <getopt.h>
 #ifdef _WIN32

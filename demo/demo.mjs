@@ -98,7 +98,7 @@ function render() {
     if (inputs.length>1 || job.error) root.append(node('h3',label(job)))
     if (job.error) {
       const msg=job.error==='limit' ? text('Image or batch limit exceeded','Görsel veya grup sınırı aşıldı') :
-        text('Cannot open as an image. Use Files for raw bytes','Görsel açılamadı. Ham baytlar için Dosya sekmesini kullan')
+        text('Cannot open as an image','Görsel açılamadı')
       root.append(node('p',msg+' · '+job.error))
       continue
     }
@@ -175,6 +175,7 @@ async function start(files, name) {
   jobs=inputs.map(file=>({file,sample:name,channels:+$('mode').value,results:{}}))
   preview()
   render()
+  const limit=Number($("limit").value)*1000000
   let total=0
   for(const job of jobs) {
     try {
@@ -192,7 +193,7 @@ async function start(files, name) {
           if(data.error) return reject(Error(data.error))
           if(data.frame) {
             const count=data.frame.width*data.frame.height
-            if(total+count>12000000) return reject(Error('limit'))
+            if(total+count>limit*1.5) return reject(Error('limit'))
             total+=count
             Object.assign(job,data)
             if(!active) preview(job)
@@ -206,7 +207,7 @@ async function start(files, name) {
           if(data.done) resolve()
           render()
         }
-        worker.postMessage({file:job.file,channels:job.channels})
+        worker.postMessage({file:job.file,channels:job.channels,limit})
       })
     } catch(e) { job.error=e.message }
     if(id!==generation)return
@@ -225,7 +226,7 @@ function language() {
   render()
 }
 $('lang').onclick=()=>{tr=!tr;language()}
-$('mode').onchange=()=>{language();start(inputs,sample)}
+$('limit').onchange=$('mode').onchange=()=>{language();start(inputs,sample)}
 $('stop').onclick=stop
 $('slide').oninput=()=>{
   $('restored').style.clipPath='inset(0 0 0 '+$('slide').value+'%)'
@@ -243,9 +244,18 @@ $('packet').onchange=e=>{
 }
 $('choose').onclick=()=>$('files').click()
 $('files').onchange=e=>{start([...e.target.files]);e.target.value=''}
+document.addEventListener('paste',event=>{
+  const data=event.clipboardData
+  if(!data) return
+  const files=[...data.files].filter(file=>file.type.startsWith('image/') ||
+    /\.(png|bmp|jpe?g|webp|qoi|jxl|xpxl)$/i.test(file.name))
+  if(!files.length) return
+  event.preventDefault()
+  start(files)
+})
 document.ondragover=e=>{e.preventDefault();document.body.classList.add('over')}
 document.ondragleave=()=>document.body.classList.remove('over')
-document.ondrop=e=>{e.preventDefault();document.body.classList.remove('over');dropFiles([...e.dataTransfer.files])}
+document.ondrop=e=>{e.preventDefault();document.body.classList.remove('over');start([...e.dataTransfer.files])}
 document.querySelectorAll('[data-sample]').forEach(b=>b.onclick=()=>start([],b.dataset.sample))
 for(const format of ['csv','json']) $(format).onclick=()=>{
   const rows=jobs.flatMap(j=>Object.values(j.results).map(r=>stats(j,r)))
@@ -317,63 +327,5 @@ $('png').onclick=async()=>{
   setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
 
-let fileWorker,decodeFile=false,fileUrl
-function fileMode(enabled) {
-  $('filetool').hidden=!enabled
-  $('imagetool').hidden=enabled
-  $('binary').classList.toggle('active',enabled)
-  $('images').classList.toggle('active',!enabled)
-}
-$('images').onclick=()=>fileMode(false)
-$('binary').onclick=()=>fileMode(true)
-function dropFiles(files) {
-  if (!files.length) return
-  if (!$('filetool').hidden) return processFile(files[0],false)
-  if (files.length===1 && !files[0].type.startsWith('image/') && !/\.(png|gif|jpe?g|webp|bmp|avif|xpxl|jxl|qoi)$/i.test(files[0].name)) {
-    fileMode(true)
-    processFile(files[0],/\.cmt$/i.test(files[0].name))
-  } else start(files)
-}
-for(const name of ['pack','unpack']) $(name).onclick=()=>{
-  decodeFile=name==='unpack'
-  $('anyfile').click()
-}
-$('anyfile').onchange=e=>{
-  if(e.target.files.length) processFile(e.target.files[0],decodeFile)
-  e.target.value=''
-}
-function cancelFile() {
-  fileWorker?.terminate()
-  fileWorker=null
-  if(fileUrl) URL.revokeObjectURL(fileUrl)
-  $('cancel').hidden=$('download').hidden=true
-  $('progress').textContent=''
-}
-$('cancel').onclick=cancelFile
-function processFile(file,decode) {
-  cancelFile()
-  $('cancel').hidden=false
-  $('progress').textContent=file.name+' · '+text('Processing…','İşleniyor…')
-  const task=new Worker('./worker.mjs',{type:'module'})
-  fileWorker=task
-  task.onerror=()=>finish({error:'worker'})
-  task.onmessage=({data})=>finish(data)
-  task.postMessage({binary:true,file,decode})
-  function finish({error,blob,ms}) {
-    if(task!==fileWorker) return
-    task.terminate()
-    $('cancel').hidden=true
-    if(error) {
-      $('progress').textContent=error==='limit' ? text('16 MiB limit exceeded','16 MiB sınırı aşıldı') :
-        text('File could not be processed','Dosya işlenemedi')
-      return
-    }
-    fileUrl=URL.createObjectURL(blob)
-    $('download').href=fileUrl
-    $('download').download=decode ? (file.name.replace(/\.cmt$/i,'') || 'output.bin') : file.name+'.cmt'
-    $('download').hidden=false
-    $('progress').textContent=file.name+' · '+file.size+' B → '+blob.size+' B · '+ms.toFixed(1)+' ms'
-  }
-}
 language()
 start([],'photo')

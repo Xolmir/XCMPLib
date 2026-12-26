@@ -26,16 +26,3 @@ workspace, metadata and heap copies require additional memory. Use small,
 trusted images. Calls are synchronous. This single-threaded wasm32 build
 requires WebAssembly exception handling. It needs no shared memory or server
 upload. The standard XPXL format and original band layout are preserved.
-
-## Arbitrary files
-
-```js
-const packet = codec.file(new Uint8Array(await file.arrayBuffer()))
-const originalBytes = codec.file(packet, true)
-```
-
-This calls the CLI's CMT2 packer and unpacker. The WebAssembly binding
-limits decoded files to 16 MiB and verifies each encode by decoding it.
-An incompressible input may be stored verbatim and have no checksum.
-An input beginning with CMT2 may grow by one escape byte. No filename
-or MIME type is embedded. Use trusted data and run in a worker.

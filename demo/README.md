@@ -12,8 +12,8 @@ all six codecs, sample images, export formats and a malformed packet.
 
 ## Interpretation
 
-- Input limits are 8 MP and 64 MiB per file, 16,384 pixels per side,
-  12 files and 12 MP per batch. Use trusted files. Only 8-bit XPXL is supported.
+- Paste an image with Ctrl+V or ⌘V. Input limits are 8, 16 or 24 MP and 64 MiB per file, 16,384 pixels per side,
+  12 files and respectively 12, 24 or 36 MP per batch. Use trusted files. Only 8-bit XPXL is supported.
 - Open XPXL selects RGBA and reports the initial decode separately.
   Choose PNG, BMP, lossless WebP, QOI, JPEG XL or lossy JPEG. JPEG
   flattens transparency over white. The image tool omits metadata. RGB drops alpha.
@@ -38,12 +38,3 @@ PNG, QOI and WebP modules and wasm-feature-detect (Apache 2.0), and
 [dusrel-image](https://github.com/dusmamud/dusrel-image) JPEG XL (MIT).
 The build copies package licenses and [native codec notices](licenses/) to
 the site. Highway uses Apache 2.0. See the [lockfile](package-lock.json) for versions.
-
-
-## Files
-
-Compress any file up to 16 MiB or restore a trusted CMT2 file. This path
-preserves the original bytes, including headers and metadata. The suggested
-name comes from stripping the final .cmt from the selected filename.
-The packet does not record filenames. Incompressible inputs may be stored
-verbatim. Never execute restored files automatically.

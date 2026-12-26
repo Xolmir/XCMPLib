@@ -51,18 +51,8 @@ try {
     }
   }
   await page.selectOption('#format','png')
-  await page.click('#binary')
-  const raw=Buffer.from('CMT2 test bytes \0'.repeat(256))
-  async function processBytes(action,name,buffer) {
-    const picker=page.waitForEvent('filechooser')
-    await page.click(action)
-    await (await picker).setFiles({name,mimeType:'application/octet-stream',buffer})
-    await page.waitForSelector('#download')
-    return download('#download')
-  }
-  const packed=await processBytes('#pack','sample.dat',raw)
-  assert.deepEqual(await processBytes('#unpack','sample.dat.cmt',packed),raw)
-  await page.click('#images')
+  assert.equal(await page.locator("#binary").count(),0)
+  await page.selectOption("#limit","16")
   for(const key of ['alpha','tiles','gradient']) {
     await page.click('[data-sample='+key+']')
     await verify()
@@ -70,6 +60,14 @@ try {
   await page.check('#diff')
   assert.ok(await page.isVisible('#map'))
   await page.uncheck('#diff')
+  await page.context().grantPermissions(['clipboard-read','clipboard-write'])
+  await page.evaluate(async () => {
+    const blob = await (await fetch('./coffee.png')).blob()
+    await navigator.clipboard.write([new ClipboardItem({'image/png':blob})])
+  })
+  await page.keyboard.press('Control+v')
+  await verify()
+  assert.deepEqual(await download('#png'),image)
   const input={name:'sample.png',mimeType:'image/png',buffer:image}
   await page.setInputFiles('#files',[input,{...input,name:'second.png'}])
   await verify(12)

@@ -124,7 +124,6 @@ chunks may differ. Keep your originals while the formats are experimental.
 
 Compare R16, A16, PNG, WebP, QOI and JPEG XL in the [live demo](https://xolmir.github.io/XCMPLib/).
 Open XPXL and choose PNG, BMP, WebP, QOI, JPEG XL or lossy JPEG.
-Use Files for a byte-exact CMT2 round trip of any file up to 16 MiB.
 Batch image measurements can be exported as CSV or JSON.
 The browser checks decoded pixels and shows a difference map. Canvas may
 change hidden RGB when reading JPEG or WebP. For build instructions and

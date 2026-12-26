@@ -4,7 +4,7 @@ import {createCodec} from './index.mjs'
 const native = createCodec()
 let decodeMs
 const options = {webp:{lossless:1, exact:1, method:4}, jxl:{lossless:true, effort:5}}
-const limit = 8000000
+let limit
 
 function check(w,h) {
   if (!w || !h || w*h > limit || Math.max(w,h)>16384) throw Error('limit')
@@ -98,17 +98,9 @@ async function run(key, source, frame) {
   postMessage({result})
 }
 
-self.onmessage = async ({data:{file,channels,binary,decode}}) => {
+self.onmessage = async ({data:{file,channels,limit:maxPixels}}) => {
   try {
-    if (binary) {
-      if (file.size > (16 << 20) + Number(decode)) throw Error('limit')
-      const codec = await native
-      const bytes = new Uint8Array(await file.arrayBuffer())
-      const start = performance.now()
-      const result = codec.file(bytes, decode)
-      postMessage({blob:new Blob([result]),ms:performance.now()-start})
-      return
-    }
+    limit = maxPixels
     const image = file instanceof ImageData ? file : await read(file)
     const source = prepare(image, channels)
     const frame = expand(source)
